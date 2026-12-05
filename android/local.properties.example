@@ -1,0 +1,6 @@
+# Flutter SDK location
+flutter.sdk=/path/to/flutter
+
+# Version settings
+flutterVersionCode=250
+flutterVersionName=1.19

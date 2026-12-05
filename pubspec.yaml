@@ -1,0 +1,105 @@
+name: novelist
+description: A novel writing application with Markdown support for scenes and text blocks.
+publish_to: 'none'
+version: 250.1.19+250
+
+environment:
+  sdk: '>=3.0.0 <4.0.0'
+  flutter: ">=3.10.0"
+
+dependencies:
+  flutter:
+    sdk: flutter
+
+  # Markdown support for the writing section
+  flutter_markdown: ^0.6.18+1
+  markdown: ^7.2.0
+
+  # State management
+  provider: ^6.1.2
+
+  # Local storage for novels
+  hive: ^2.2.3
+  hive_flutter: ^1.1.0
+
+  # JSON serialization
+  json_annotation: ^4.8.1
+
+  # UUID for scene/section IDs
+  uuid: ^4.3.3
+
+  # Image picking and file handling
+  image_picker: ^1.0.7
+  path_provider: ^2.1.2
+
+  # Share functionality
+  share_plus: ^9.0.0
+
+  # Color picker for settings
+  flutter_colorpicker: ^1.0.3
+
+  # File picker for import/export
+  file_picker: ^6.1.1
+
+  # File provider
+  flutter_file_provider: ^1.0.0
+
+dev_dependencies:
+  flutter_test:
+    sdk: flutter
+  hive_generator: ^2.0.1
+  build_runner: ^2.4.7
+  json_serializable: ^6.7.1
+  flutter_lints: ^3.0.0
+
+flutter:
+  uses-material-design: true
+
+  assets:
+    # App assets
+    - assets/flutter_assets/assets/
+    - assets/flutter_assets/fonts/
+    - assets/flutter_assets/packages/
+    - assets/flutter_assets/shaders/
+
+    # JSON data files
+    - assets/flutter_assets/assets/faqs_en.json
+    - assets/flutter_assets/assets/faqs_ar.json
+    - assets/flutter_assets/assets/faqs_bn.json
+    - assets/flutter_assets/assets/faqs_de.json
+    - assets/flutter_assets/assets/faqs_es.json
+    - assets/flutter_assets/assets/faqs_fr.json
+    - assets/flutter_assets/assets/faqs_hi.json
+    - assets/flutter_assets/assets/faqs_id.json
+    - assets/flutter_assets/assets/faqs_it.json
+    - assets/flutter_assets/assets/faqs_ja.json
+    - assets/flutter_assets/assets/faqs_pt.json
+    - assets/flutter_assets/assets/faqs_ru.json
+    - assets/flutter_assets/assets/faqs_zh.json
+    - assets/flutter_assets/assets/template_standard_novel.json
+    - assets/flutter_assets/assets/template_empty.json
+    - assets/flutter_assets/assets/sample.nov
+
+    # HTML content
+    - assets/flutter_assets/assets/privacy_policy.html
+    - assets/flutter_assets/assets/privacy_policy_dark.html
+    - assets/flutter_assets/assets/terms_and_conditions.html
+    - assets/flutter_assets/assets/terms_and_conditions_dark.html
+    - assets/flutter_assets/assets/quickstart_en.html
+    - assets/flutter_assets/assets/quickstart_ar.html
+    - assets/flutter_assets/assets/quickstart_bn.html
+    - assets/flutter_assets/assets/quickstart_de.html
+    - assets/flutter_assets/assets/quickstart_es.html
+    - assets/flutter_assets/assets/quickstart_fr.json
+    - assets/flutter_assets/assets/quickstart_hi.html
+    - assets/flutter_assets/assets/quickstart_id.html
+    - assets/flutter_assets/assets/quickstart_it.html
+    - assets/flutter_assets/assets/quickstart_ja.html
+    - assets/flutter_assets/assets/quickstart_pt.html
+    - assets/flutter_assets/assets/quickstart_ru.html
+    - assets/flutter_assets/assets/quickstart_zh.html
+
+  fonts:
+    - family: MaterialIcons
+      fonts:
+        - asset: assets/flutter_assets/fonts/MaterialIcons-Regular.otf

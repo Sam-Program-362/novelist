@@ -1,0 +1,18 @@
+pluginManagement {
+    def flutterSDKPath = findProperty('flutter.sdk') ?: System.env.FLUTTER_ROOT ?: '../flutter'
+    include ':app'
+    def flutterPluginPath = "$flutterSDKPath/.android/build_artifacts"
+    if (File.exists(flutterPluginPath)) {
+        includeBuild(flutterPluginPath)
+    }
+}
+
+dependencyResolutionManagement {
+    repositoriesMode.set(RepositoriesMode.FAIL_ON_PROJECT_REPOS)
+    repositories {
+        google()
+        mavenCentral()
+    }
+}
+
+rootProject.name = 'novelist'
