@@ -21,6 +21,19 @@ if (flutterVersionName == null) {
     flutterVersionName = '1.19'
 }
 
+// Release signing: load credentials from android/key.properties when present
+// (gitignored - provided by local machines or CI jobs that materialize it
+// from secrets). When absent, the release build falls back to the debug key
+// so CI artifact builds still succeed.
+def keystoreProperties = new Properties()
+def keystorePropertiesFile = rootProject.file('key.properties')
+if (keystorePropertiesFile.exists()) {
+    keystorePropertiesFile.withReader('UTF-8') { reader ->
+        keystoreProperties.load(reader)
+    }
+}
+def hasReleaseKeystore = !keystoreProperties.isEmpty()
+
 apply plugin: 'com.android.application'
 apply plugin: 'kotlin-android'
 apply from: "$flutterRoot/packages/flutter_tools/gradle/flutter.gradle"
@@ -62,18 +75,21 @@ android {
 
     signingConfigs {
         release {
-            keyAlias keystoreProperties['keyAlias']
-            keyPassword keystoreProperties['keyPassword']
-            storeFile file(keystoreProperties['storeFile'] ? keystoreProperties['storeFile'] : 'upload-keystore.jks')
-            storePassword keystoreProperties['storePassword']
+            if (hasReleaseKeystore) {
+                keyAlias keystoreProperties['keyAlias']
+                keyPassword keystoreProperties['keyPassword']
+                storeFile file(keystoreProperties['storeFile'] ? keystoreProperties['storeFile'] : 'upload-keystore.jks')
+                storePassword keystoreProperties['storePassword']
+            }
         }
     }
 
     buildTypes {
         release {
-            signingConfig signingConfigs.release
+            // Sign with the release keystore only when key.properties supplied
+            // one; otherwise fall back to the debug key (CI artifact builds).
+            signingConfig hasReleaseKeystore ? signingConfigs.release : signingConfigs.debug
             minifyEnabled true
-            useProguard true
             proguardFiles getDefaultProguardFile('proguard-android.txt'), 'proguard-rules.pro'
         }
         debug {
