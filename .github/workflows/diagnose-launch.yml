@@ -1,0 +1,85 @@
+name: Diagnose app launch
+
+on:
+  pull_request:
+    branches: [main, master]
+  workflow_dispatch:
+
+jobs:
+  launch:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: actions/setup-java@v6
+        with:
+          distribution: 'zulu'
+          java-version: '17'
+          cache: 'gradle'
+
+      - uses: subosito/flutter-action@v2
+        with:
+          flutter-version: '3.19.0'
+          channel: 'stable'
+
+      - name: Build release APK (same command as the build workflow)
+        shell: bash
+        run: |
+          flutter pub get
+          for attempt in 1 2 3; do
+            flutter build apk --release --split-per-abi --target-platform android-arm,android-arm64 && break
+            sleep $((attempt * 60))
+          done
+          ls -la build/app/outputs/flutter-apk/
+
+      # Static check: every class named in the merged manifest must exist in the
+      # APK's dex code, otherwise Android crashes at process start.
+      - name: Check manifest classes exist in APK
+        shell: bash
+        run: |
+          APK=build/app/outputs/flutter-apk/app-arm64-v8a-release.apk
+          AA=$(ls $ANDROID_HOME/cmdline-tools/*/bin/apkanalyzer | head -1)
+          "$AA" manifest print "$APK" > merged-manifest.xml
+          "$AA" dex packages --defined-only "$APK" | awk '$1=="C"{print $NF}' | sort -u > classes.txt
+          echo "defined classes: $(wc -l < classes.txt)"
+          missing=""
+          for c in $(grep -oE 'android:(name|appComponentFactory)="[^"]+"' merged-manifest.xml | sed -E 's/.*="([^"]+)"/\1/' | grep -E '^[a-zA-Z_]+\.[a-zA-Z_.$]+$' | sort -u); do
+            case "$c" in android.*|com.android.*) continue ;; esac
+            [[ "$c" =~ ^[a-z].*\.[A-Z][A-Za-z0-9_$]*$ ]] || continue   # only class-like names
+            grep -qxF "$c" classes.txt || missing="$missing $c"
+          done
+          if [ -n "$missing" ]; then
+            echo "::error title=Manifest classes missing from APK::${missing}"
+          else
+            echo "::notice title=Manifest classes::All manifest-referenced classes are present in the APK"
+          fi
+          echo "::notice title=Merged manifest (application)::$(sed -n '/<application/,/<\/application>/p' merged-manifest.xml | grep -E 'android:name=|appComponentFactory' | sed 's/^ *//' | tr '\n' ' ' | cut -c1-3000)"
+
+      - name: Enable KVM
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules
+          sudo udevadm trigger --name-match=kvm
+
+      # API 30 google_apis x86_64 images translate arm64 apps natively.
+      - name: Launch on emulator
+        uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: 30
+          target: google_apis
+          arch: x86_64
+          disable-animations: true
+          emulator-options: -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim -no-snapshot
+          script: bash .github/scripts/launch_test.sh
+
+      - name: Upload diagnostics
+        if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: launch-diagnostics
+          path: |
+            diag/
+            merged-manifest.xml
+          retention-days: 7
