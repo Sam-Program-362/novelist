@@ -1,18 +1,17 @@
-pluginManagement {
-    def flutterSDKPath = findProperty('flutter.sdk') ?: System.env.FLUTTER_ROOT ?: '../flutter'
-    include ':app'
-    def flutterPluginPath = "$flutterSDKPath/.android/build_artifacts"
-    if (File.exists(flutterPluginPath)) {
-        includeBuild(flutterPluginPath)
-    }
-}
+// Standard Flutter settings for projects that apply flutter.gradle imperatively
+// from app/build.gradle (matches this project's buildscript/classpath setup).
+// Repositories are declared per-project in build.gradle (allprojects {}), so no
+// dependencyResolutionManagement block here (FAIL_ON_PROJECT_REPOS would reject them).
+include ':app'
 
-dependencyResolutionManagement {
-    repositoriesMode.set(RepositoriesMode.FAIL_ON_PROJECT_REPOS)
-    repositories {
-        google()
-        mavenCentral()
-    }
-}
+def localPropertiesFile = new File(rootProject.projectDir, "local.properties")
+def properties = new Properties()
+
+assert localPropertiesFile.exists()
+localPropertiesFile.withReader("UTF-8") { reader -> properties.load(reader) }
+
+def flutterSdkPath = properties.getProperty("flutter.sdk")
+assert flutterSdkPath != null, "flutter.sdk not set in local.properties"
+apply from: "$flutterSdkPath/packages/flutter_tools/gradle/app_plugin_loader.gradle"
 
 rootProject.name = 'novelist'
