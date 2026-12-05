@@ -20,6 +20,9 @@ jobs:
         with:
           distribution: 'zulu'
           java-version: '17'
+          # Cache Gradle dependencies between runs (fewer Maven Central hits,
+          # which rate-limits shared runner IPs with HTTP 429).
+          cache: 'gradle'
 
       - name: Set up Flutter
         uses: subosito/flutter-action@v2
@@ -65,8 +68,19 @@ jobs:
         shell: bash
         run: |
           set +e
-          flutter build apk --release --split-per-abi 2>&1 | tee build.log
-          status=${PIPESTATUS[0]}
+          # Retry only on transient network / rate-limit failures (e.g. Maven
+          # Central HTTP 429); genuine build errors fail on the first attempt.
+          for attempt in 1 2 3; do
+            flutter build apk --release --split-per-abi 2>&1 | tee build.log
+            status=${PIPESTATUS[0]}
+            [ "$status" -eq 0 ] && break
+            if [ "$attempt" -lt 3 ] && grep -qE 'status code (429|5[0-9][0-9])|Could not GET|Connection reset|Read timed out|connect timed out' build.log; then
+              echo "::warning title=Transient download failure::Attempt ${attempt} hit a network/rate-limit error; retrying in $((attempt * 60))s"
+              sleep $((attempt * 60))
+            else
+              break
+            fi
+          done
           if [ "$status" -ne 0 ]; then
             # Surface the failure reason as an annotation (visible on the PR checks).
             reason=$(grep -n -E 'FAILURE:|What went wrong|Error:|error:|Exception' build.log | head -1 | cut -d: -f1)
