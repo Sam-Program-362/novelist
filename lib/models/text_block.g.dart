@@ -1,5 +1,4 @@
-import 'package:hive/hive.dart';
-import 'text_block.dart';
+part of 'text_block.dart';
 
 class TextBlockAdapter extends TypeAdapter<TextBlock> {
   @override

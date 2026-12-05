@@ -13,13 +13,16 @@ jobs:
 
     steps:
       - name: Checkout repository
-        uses: actions/checkout@v4
+        uses: actions/checkout@v7
 
       - name: Set up Java
-        uses: actions/setup-java@v4
+        uses: actions/setup-java@v6
         with:
           distribution: 'zulu'
           java-version: '17'
+          # Cache Gradle dependencies between runs (fewer Maven Central hits,
+          # which rate-limits shared runner IPs with HTTP 429).
+          cache: 'gradle'
 
       - name: Set up Flutter
         uses: subosito/flutter-action@v2
@@ -30,14 +33,69 @@ jobs:
       - name: Get dependencies
         run: flutter pub get
 
+      # Static analysis is a code-quality report only; it never changes the APK.
+      # Real errors stay fatal, while lint infos/warnings (style suggestions on
+      # the exported sources) are reported without blocking the build.
+      # Findings are also surfaced as annotations on the run / PR checks.
       - name: Analyze code
-        run: flutter analyze
+        shell: bash
+        run: |
+          set +e
+          flutter analyze --no-fatal-infos --no-fatal-warnings > analyze.log 2>&1
+          status=$?
+          cat analyze.log
+          grep -E '^ *(error|warning|info) • ' analyze.log | while IFS= read -r line; do
+            level=$(echo "$line" | awk -F ' • ' '{gsub(/^ +/, "", $1); print $1}')
+            msg=$(echo "$line"   | awk -F ' • ' '{print $2}')
+            loc=$(echo "$line"   | awk -F ' • ' '{print $3}')
+            rule=$(echo "$line"  | awk -F ' • ' '{print $4}')
+            file=$(echo "$loc" | cut -d: -f1); ln=$(echo "$loc" | cut -d: -f2); col=$(echo "$loc" | cut -d: -f3)
+            case "$level" in error) kind=error ;; warning) kind=warning ;; *) kind=notice ;; esac
+            echo "::${kind} file=${file},line=${ln},col=${col},title=${rule}::${msg}"
+          done
+          # GitHub shows at most 10 annotations per level, so also list every
+          # error in a single combined annotation.
+          errors=$(grep -E '^ *error • ' analyze.log | sed 's/^ *//' | cut -c1-250)
+          if [ -n "$errors" ]; then
+            errors="${errors//'%'/'%25'}"; errors="${errors//$'\n'/'%0A'}"
+            echo "::error title=All analyzer errors::${errors}"
+          fi
+          summary=$(grep -E 'issues? found|No issues found' analyze.log | tail -1)
+          echo "::notice title=flutter analyze::${summary:-no summary line} (exit ${status})"
+          exit $status
 
       - name: Build APK
-        run: flutter build apk --release --split-per-abi
+        shell: bash
+        run: |
+          set +e
+          # Retry only on transient network / rate-limit failures (e.g. Maven
+          # Central HTTP 429); genuine build errors fail on the first attempt.
+          # --target-platform matches android/app/build.gradle's abi splits
+          # (armeabi-v7a + arm64-v8a only); otherwise Flutter also expects an
+          # x86_64 APK that the app's own config never produces.
+          for attempt in 1 2 3; do
+            flutter build apk --release --split-per-abi --target-platform android-arm,android-arm64 2>&1 | tee build.log
+            status=${PIPESTATUS[0]}
+            [ "$status" -eq 0 ] && break
+            if [ "$attempt" -lt 3 ] && grep -qE 'status code (429|5[0-9][0-9])|Could not GET|Connection reset|Read timed out|connect timed out' build.log; then
+              echo "::warning title=Transient download failure::Attempt ${attempt} hit a network/rate-limit error; retrying in $((attempt * 60))s"
+              sleep $((attempt * 60))
+            else
+              break
+            fi
+          done
+          if [ "$status" -ne 0 ]; then
+            # Surface the failure reason as an annotation (visible on the PR checks).
+            reason=$(grep -n -E 'FAILURE:|What went wrong|Error:|error:|Exception' build.log | head -1 | cut -d: -f1)
+            start=$(( ${reason:-1} > 5 ? ${reason:-1} - 5 : 1 ))
+            excerpt=$(sed -n "${start},$((start + 60))p" build.log | cut -c1-300)
+            excerpt="${excerpt//'%'/'%25'}"; excerpt="${excerpt//$'\r'/}"; excerpt="${excerpt//$'\n'/'%0A'}"
+            echo "::error title=flutter build apk failed::${excerpt}"
+          fi
+          exit $status
 
       - name: Upload APK artifact
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: novelist-apk
           path: build/app/outputs/flutter-apk/

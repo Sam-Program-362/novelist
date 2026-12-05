@@ -41,9 +41,6 @@ dependencies:
   # File picker for import/export
   file_picker: ^6.1.1
 
-  # File provider
-  flutter_file_provider: ^1.0.0
-
 dev_dependencies:
   flutter_test:
     sdk: flutter
@@ -90,7 +87,7 @@ flutter:
     - assets/flutter_assets/assets/quickstart_bn.html
     - assets/flutter_assets/assets/quickstart_de.html
     - assets/flutter_assets/assets/quickstart_es.html
-    - assets/flutter_assets/assets/quickstart_fr.json
+    - assets/flutter_assets/assets/quickstart_fr.html
     - assets/flutter_assets/assets/quickstart_hi.html
     - assets/flutter_assets/assets/quickstart_id.html
     - assets/flutter_assets/assets/quickstart_it.html

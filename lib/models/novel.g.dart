@@ -1,5 +1,4 @@
-import 'package:hive/hive.dart';
-import 'novel.dart';
+part of 'novel.dart';
 
 class NovelAdapter extends TypeAdapter<Novel> {
   @override

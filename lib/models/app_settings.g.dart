@@ -1,5 +1,4 @@
-import 'package:hive/hive.dart';
-import 'app_settings.dart';
+part of 'app_settings.dart';
 
 class AppSettingsAdapter extends TypeAdapter<AppSettings> {
   @override

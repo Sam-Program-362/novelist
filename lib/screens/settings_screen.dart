@@ -236,9 +236,9 @@ class _SettingsScreenState extends State<SettingsScreen> {
       leading: const Icon(Icons.font_download),
       title: const Text('Default Font'),
       subtitle: const Text('Choose the default writing font'),
-      trailing: const DropdownButton<String>(
+      trailing: DropdownButton<String>(
         value: 'System',
-        items: [
+        items: const [
           DropdownMenuItem(value: 'System', child: Text('System Default')),
           DropdownMenuItem(value: 'Serif', child: Text('Serif')),
           DropdownMenuItem(value: 'Monospace', child: Text('Monospace')),
@@ -441,7 +441,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
             },
             displayThumbColor: true,
             showLabel: true,
-            paletteType: PaletteType.hslWithHueAndValue,
+            paletteType: PaletteType.hsvWithHue,
             pickerAreaHeightPercent: 0.8,
             enableAlpha: true,
           ),
@@ -574,7 +574,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
                         leading: const Icon(Icons.insert_drive_file),
                         title: Text(file.path.split('/').last),
                         subtitle: Text(
-                          '${(file.length() / 1024).toStringAsFixed(1)} KB',
+                          '${(file.lengthSync() / 1024).toStringAsFixed(1)} KB',
                         ),
                         trailing: IconButton(
                           icon: const Icon(Icons.delete, color: Colors.red),

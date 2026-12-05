@@ -134,7 +134,7 @@ class ImportExportService {
   }
 
   /// Import from .nov format (original Novelist sample format)
-  static Novel importNovFromFile(File file) async {
+  static Future<Novel> importNovFromFile(File file) async {
     final contents = await file.readAsString();
     return importNovFromString(contents);
   }

@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Launch splash background referenced by LaunchTheme (styles.xml).
+     Standard Flutter template; white to match NormalTheme's windowBackground
+     and colorBackground (#FFFFFF), so there is no flash on startup. -->
+<layer-list xmlns:android="http://schemas.android.com/apk/res/android">
+    <item android:drawable="@android:color/white" />
+</layer-list>
