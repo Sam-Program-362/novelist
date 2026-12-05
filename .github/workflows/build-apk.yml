@@ -70,8 +70,11 @@ jobs:
           set +e
           # Retry only on transient network / rate-limit failures (e.g. Maven
           # Central HTTP 429); genuine build errors fail on the first attempt.
+          # --target-platform matches android/app/build.gradle's abi splits
+          # (armeabi-v7a + arm64-v8a only); otherwise Flutter also expects an
+          # x86_64 APK that the app's own config never produces.
           for attempt in 1 2 3; do
-            flutter build apk --release --split-per-abi 2>&1 | tee build.log
+            flutter build apk --release --split-per-abi --target-platform android-arm,android-arm64 2>&1 | tee build.log
             status=${PIPESTATUS[0]}
             [ "$status" -eq 0 ] && break
             if [ "$attempt" -lt 3 ] && grep -qE 'status code (429|5[0-9][0-9])|Could not GET|Connection reset|Read timed out|connect timed out' build.log; then
