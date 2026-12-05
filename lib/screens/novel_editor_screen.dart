@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import '../providers/novel_provider.dart';
 import '../models/novel.dart';
+import '../models/scene.dart';
 import 'scene_editor_screen.dart';
 import 'settings_screen.dart';
 

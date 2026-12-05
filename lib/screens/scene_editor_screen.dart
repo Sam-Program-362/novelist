@@ -120,7 +120,7 @@ class _SceneEditorScreenState extends State<SceneEditorScreen> {
     }
   }
 
-  Future<void> _onWillPop() async {
+  Future<bool> _onWillPop() async {
     if (_hasUnsavedChanges) {
       await _saveScene();
     }
@@ -271,13 +271,12 @@ class _SceneEditorScreenState extends State<SceneEditorScreen> {
                   ),
                   strong: const TextStyle(fontWeight: FontWeight.bold),
                   em: const TextStyle(fontStyle: FontStyle.italic),
-                  code: const TextStyle(
+                  code: TextStyle(
                     fontFamily: 'monospace',
                     backgroundColor: Colors.grey.shade100,
                   ),
                   codeblockPadding: const EdgeInsets.all(16),
                   listBullet: const TextStyle(fontSize: 16),
-                  listIndent: const TextStyle(fontSize: 16),
                 ),
                 onTapLink: (text, href, title) {
                   // Handle link taps
