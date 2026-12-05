@@ -81,11 +81,11 @@ class AppSettings extends HiveObject {
   int get primaryColorValue => primaryColor.toArgb();
   int get accentColorValue => accentColor.toArgb();
 
-  static AppSettings defaultSettings() => const AppSettings();
+  static AppSettings defaultSettings() => AppSettings();
 }
 
 @HiveType(typeId: 6)
-class ColorData extends HiveObject {
+class ColorData {
   @HiveField(0)
   final int r;
 

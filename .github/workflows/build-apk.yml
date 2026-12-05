@@ -50,6 +50,13 @@ jobs:
             case "$level" in error) kind=error ;; warning) kind=warning ;; *) kind=notice ;; esac
             echo "::${kind} file=${file},line=${ln},col=${col},title=${rule}::${msg}"
           done
+          # GitHub shows at most 10 annotations per level, so also list every
+          # error in a single combined annotation.
+          errors=$(grep -E '^ *error • ' analyze.log | sed 's/^ *//' | cut -c1-250)
+          if [ -n "$errors" ]; then
+            errors="${errors//'%'/'%25'}"; errors="${errors//$'\n'/'%0A'}"
+            echo "::error title=All analyzer errors::${errors}"
+          fi
           summary=$(grep -E 'issues? found|No issues found' analyze.log | tail -1)
           echo "::notice title=flutter analyze::${summary:-no summary line} (exit ${status})"
           exit $status

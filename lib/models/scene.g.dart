@@ -1,5 +1,4 @@
-import 'package:hive/hive.dart';
-import 'scene.dart';
+part of 'scene.dart';
 
 class SceneAdapter extends TypeAdapter<Scene> {
   @override
