@@ -19,7 +19,7 @@ adb logcat -d -v threadtime > diag/logcat.txt
 adb shell dumpsys activity activities | grep -E "mResumedActivity|topResumedActivity" | head -3 > diag/top.txt || true
 
 if [ -n "$pid" ]; then
-  echo "::notice title=Launch test::App process alive after 25s (pid $pid). Top: $(enc "$(cat diag/top.txt)")"
+  echo "::notice title=Launch test::App process alive after 25s (pid $pid). $(enc "$(grep -m1 "Displayed $PKG" diag/logcat.txt | sed -E "s/^.{0,33}//")") Top: $(enc "$(cat diag/top.txt)")"
 else
   echo "::error title=Launch test::App process is NOT running 25s after launch (crashed / exited)."
 fi
@@ -42,4 +42,5 @@ if [ -z "$java$native$fl" ]; then
   other=$(grep -E " E | F " diag/logcat.txt | grep -iE "$PKG|flutter|ActivityManager|AndroidRuntime|PackageManager|linker" | head -50 | sed -E 's/^.{0,33}//' | cut -c1-260)
   [ -n "$other" ] && echo "::warning title=Error-level log lines::$(enc "$other")"
 fi
+[ -n "$pid" ] || exit 1
 exit 0

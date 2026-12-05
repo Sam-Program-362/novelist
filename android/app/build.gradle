@@ -104,4 +104,10 @@ flutter {
 
 dependencies {
     implementation "org.jetbrains.kotlin:kotlin-stdlib-jdk7:$kotlin_version"
+    // The exported AndroidManifest.xml (merged manifest of the original APK)
+    // registers androidx.lifecycle.ProcessLifecycleInitializer with
+    // androidx.startup, so the original app bundled lifecycle-process.
+    // Without it the app crashes at launch: ClassNotFoundException in
+    // InitializationProvider.
+    implementation "androidx.lifecycle:lifecycle-process:2.6.2"
 }
