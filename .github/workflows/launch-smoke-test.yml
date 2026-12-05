@@ -24,12 +24,17 @@ jobs:
           flutter-version: '3.19.0'
           channel: 'stable'
 
-      - name: Build release APK (same command as the build workflow)
+      # Same release build as the build workflow, but for x86_64 so the emulator
+      # runs it natively (ARM APKs go through a binary translator on x86 emulators,
+      # which can crash Flutter's renderer with SIGILL - not representative).
+      - name: Build release APK (x86_64, for the emulator)
         shell: bash
+        env:
+          ORG_GRADLE_PROJECT_novelistAbis: x86_64
         run: |
           flutter pub get
           for attempt in 1 2 3; do
-            flutter build apk --release --split-per-abi --target-platform android-arm,android-arm64 && break
+            flutter build apk --release --split-per-abi --target-platform android-x64 && break
             sleep $((attempt * 60))
           done
           ls -la build/app/outputs/flutter-apk/
@@ -39,7 +44,7 @@ jobs:
       - name: Check manifest classes exist in APK
         shell: bash
         run: |
-          APK=build/app/outputs/flutter-apk/app-arm64-v8a-release.apk
+          APK=build/app/outputs/flutter-apk/app-x86_64-release.apk
           AA=$(ls $ANDROID_HOME/cmdline-tools/*/bin/apkanalyzer | head -1)
           "$AA" manifest print "$APK" > merged-manifest.xml
           "$AA" dex packages --defined-only "$APK" | awk '$1=="C"{print $NF}' | sort -u > classes.txt
@@ -76,7 +81,6 @@ jobs:
           sudo udevadm control --reload-rules
           sudo udevadm trigger --name-match=kvm
 
-      # API 30 google_apis x86_64 images translate arm64 apps natively.
       - name: Launch on emulator
         uses: reactivecircus/android-emulator-runner@v2
         with:

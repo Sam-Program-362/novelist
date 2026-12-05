@@ -3,7 +3,7 @@
 # the process survives. Crash traces are surfaced as GitHub annotations.
 set -u
 PKG=it.returntrue.novelist
-APK=build/app/outputs/flutter-apk/app-arm64-v8a-release.apk
+APK=build/app/outputs/flutter-apk/app-x86_64-release.apk
 mkdir -p diag
 
 enc() { local s="$1"; s="${s//'%'/'%25'}"; s="${s//$'\r'/}"; s="${s//$'\n'/'%0A'}"; printf '%s' "$s"; }
@@ -32,7 +32,9 @@ fi
 # Native crash (tombstone)
 native=$(grep -n -E "F DEBUG|F libc|Abort message" diag/logcat.txt | head -1 | cut -d: -f1)
 if [ -n "$native" ]; then
-  echo "::error title=Native crash::$(enc "$(sed -n "${native},$((native + 45))p" diag/logcat.txt | sed -E 's/^.{0,33}//' | cut -c1-260)")"
+  sig=$(grep -m1 -E "Fatal signal" diag/logcat.txt | sed -E 's/^.{0,33}//')
+  tomb=$(grep -E " F DEBUG " diag/logcat.txt | grep -vE "^\s*$" | sed -E 's/^.{0,33}//' | grep -E "signal|Abort|Cause|backtrace|#[0-9]{2} " | head -40 | cut -c1-260)
+  echo "::error title=Native crash::$(enc "${sig}"$'\n'"${tomb}")"
 fi
 # Flutter / Dart errors
 fl=$(grep -E " [EF] flutter|E/flutter|Dart Error|Unhandled Exception" diag/logcat.txt | head -40 | sed -E 's/^.{0,33}//' | cut -c1-260)

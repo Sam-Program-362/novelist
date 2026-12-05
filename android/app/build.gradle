@@ -34,6 +34,11 @@ if (keystorePropertiesFile.exists()) {
 }
 def hasReleaseKeystore = !keystoreProperties.isEmpty()
 
+// ABIs to split into APKs. Defaults to the app's shipped ABIs; CI can override
+// (e.g. ORG_GRADLE_PROJECT_novelistAbis=x86_64 for a native emulator smoke test).
+def splitAbis = (project.findProperty('novelistAbis') ?: 'armeabi-v7a,arm64-v8a')
+        .toString().split(',').collect { it.trim() }
+
 apply plugin: 'com.android.application'
 apply plugin: 'kotlin-android'
 apply from: "$flutterRoot/packages/flutter_tools/gradle/flutter.gradle"
@@ -68,7 +73,7 @@ android {
         abi {
             enable true
             reset()
-            include 'armeabi-v7a', 'arm64-v8a'
+            include(*splitAbis)
             universalApk false
         }
     }
